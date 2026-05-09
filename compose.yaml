@@ -1,0 +1,39 @@
+services:
+  orbd:
+    image: eclipse-temurin:8-jre-alpine
+    container_name: orbd
+    restart: unless-stopped
+    command: orbd -ORBInitialPort 1050 -ORBInitialHost 0.0.0.0
+    ports:
+      - "1050:1050"
+    networks:
+      - corba-net
+
+  corba-server:
+    build: 
+      context: .
+      dockerfile: CorbaServer/Dockerfile
+    container_name: corba-server
+    restart: on-failure
+    depends_on:
+      - orbd
+    networks:
+      - corba-net
+
+  corba-web:
+    build:
+      context: .
+      dockerfile: ProductorConsumidor/Dockerfile
+    container_name: corba-web
+    restart: on-failure
+    ports:
+      - "8080:8080"
+    depends_on:
+      - orbd
+      - corba-server
+    networks:
+      - corba-net
+
+networks:
+  corba-net:
+    driver: bridge

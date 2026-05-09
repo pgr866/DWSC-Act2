@@ -35,8 +35,9 @@ public class ServletImpl extends HttpServlet {
 	 * Establece la conexion con el servidor CORBA. Inicializa el ORB y localiza el
 	 * objeto 'Buffer' en el Servicio de Nombres
 	 */
-	private void getreference() throws Exception {
-		String args[] = { "-ORBInitialPort", "1050", "-ORBInitialHost", "localhost" };
+	protected void getreference() throws Exception {
+		if (bufferImpl != null) return; 
+		String args[] = { "-ORBInitialHost", "orbd", "-ORBInitialPort", "1050" };
 		ORB orb = ORB.init(args, null);
 		org.omg.CORBA.Object objRef = orb.resolve_initial_references("NameService");
 		NamingContextExt ncRef = NamingContextExtHelper.narrow(objRef);
@@ -234,12 +235,12 @@ public class ServletImpl extends HttpServlet {
 	 */
 	private String newsFormHTML(News news) {
 		StringBuilder sb = new StringBuilder();
-		sb.append("<form action='http://localhost:8082/ProductorConsumidor/servlet' method='post'>");
+		sb.append("<form action='/ProductorConsumidor/servlet' method='post'>");
 		sb.append("<h2>Añadir nueva noticia</h2>");
 		sb.append("<div class='row'>");
 
 		// Campo Titulo
-		sb.append("<div class='label-input half'><label for='title'>Título (Descripción Corta):</label>");
+		sb.append("<div class='label-input half'><label for='title'>Tí­tulo (Descripción Corta):</label>");
 		sb.append("<input type='text' name='title' placeholder='5-30 caracteres' value='")
 				.append(news != null ? news.getTitulo() : "").append("'></div>");
 
@@ -274,7 +275,7 @@ public class ServletImpl extends HttpServlet {
 
 	/** Genera el formulario secundario para cambiar el limite del buffer */
 	private String limitFormHTML() {
-		return "<form action='http://localhost:8082/ProductorConsumidor/servlet' method='post'>"
+		return "<form action='/ProductorConsumidor/servlet' method='post'>"
 				+ "<h2>Establecer limite de noticias</h2>"
 				+ "<div class='label-input'><label for='limit'>Limite:</label>"
 				+ "<input type='number' name='limit' placeholder='5'></div>"
